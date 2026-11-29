@@ -19,16 +19,22 @@ function checklianxi() {
 
 //fabu页面的表单设计
 function checkfabu() {
-    var biaoti = document.getElementById('biaoti').value;
+    var biaoti = document.getElementById('biaoti').value.trim();
+    var fenlei = document.getElementById('fenlei').value;
     var jiage = document.getElementById('jiage').value;
-    var miaoshu = document.getElementById('miaoshu').value;
+    var miaoshu = document.getElementById('miaoshu').value.trim();
 
     if (biaoti == '' || jiage == '') {
         alert('物品标题和价格不能为空！');
         return false;
     }
 
-    if (isNaN(jiage) || Number(jiage) <= 0) {
+    if (fenlei === '') {
+        alert('请选择物品分类！');
+        return false;
+    }
+    var jiageNumber = Number(jiage);
+    if (!Number.isFinite(jiageNumber) || jiageNumber <= 0) {
         alert('请输入有效的价格（大于0的数字）！');
         return false;
     }
