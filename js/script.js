@@ -1,7 +1,7 @@
 function checklianxi() {
-    var xingming = document.getElementById('xingming').value;
+    var xingming = document.getElementById('xingming').value.trim();
     var youjian = document.getElementById('youjian').value;
-    var liuyan = document.getElementById('liuyan').value;
+    var liuyan = document.getElementById('liuyan').value.trim();
     if (xingming == '' || youjian == '' || liuyan == '') {
         alert('请填写完整信息！所有字段都不能为空。');
         return false;
