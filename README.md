@@ -65,4 +65,4 @@ doudou0308
 
 发布一件物品，在“我的发布”刷新页面，编辑价格后打开首页检查“本机发布”。回到“我的发布”下架该物品，首页应不再展示，管理页仍保留下架记录。清除站点数据会删除本机记录。
 
-可选的浏览器回归测试使用已有的 Playwright 和 Chromium，在仓库根目录运行 `node tests/listings-smoke.cjs`。可设置 `CHROME_BIN` 指向本机 Chrome。测试自行启动回环 HTTP 服务，使用独立浏览器上下文，不读取日常浏览数据。静态站点运行时不需要安装这些工具。
+在仓库根目录运行 `npm ci --ignore-scripts`、`npx --no-install playwright install chromium` 和 `npm test`，可复现 CI 的浏览器回归测试。可设置 `CHROME_BIN` 指向本机 Chrome。测试自行启动回环 HTTP 服务，使用独立浏览器上下文，不读取日常浏览数据。静态站点运行时不需要安装这些工具。
