@@ -2,7 +2,7 @@
   "name": "campus-second-hand-browser-tests",
   "private": true,
   "scripts": {
-    "test": "node tests/listings-smoke.cjs"
+    "test": "node --test tests/forms.test.cjs && node tests/listings-smoke.cjs"
   },
   "devDependencies": {
     "playwright": "1.62.1"
