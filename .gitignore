@@ -10,3 +10,5 @@ desktop.ini
 .vscode/
 .idea/
 .trae/
+
+node_modules/

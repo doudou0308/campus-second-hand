@@ -45,20 +45,20 @@
 			
             <div class="tishihe">
                 <strong>提示：</strong>
-                请如实填写物品信息，诚信交易是平台的基本原则。
+                物品只保存在当前浏览器，不会公开发布。请勿填写私人联系方式。
             </div>
 
-            <form id="fabu" onsubmit="return checkfabu()">
+            <form id="fabu">
 
                 <div class="biaozu">
                     <label for="biaoti">物品标题 *</label>
-                    <input type="text" id="biaoti" placeholder="如：九成新英语四级单词书">
+                    <input type="text" id="biaoti" required maxlength="100" placeholder="如：九成新英语四级单词书">
                 </div>
 
                 <div class="biaozu">
                     <label for="fenlei">物品分类 *</label>
-                    <select id="fenlei">
-                        <option>请选择分类</option>
+                    <select id="fenlei" required>
+                        <option value="">请选择分类</option>
                         <option>教材资料</option>
                         <option>电子产品</option>
                         <option>生活用品</option>
@@ -69,13 +69,13 @@
 
                 <div class="biaozu">
                     <label for="jiage">预期价格 (元) *</label>
-                    <input type="number" id="jiage" placeholder="请输入价格" min="0" step="0.01">
+                    <input type="number" id="jiage" required placeholder="请输入价格" min="0.01" step="0.01">
                 </div>
 
 
                 <div class="biaozu">
                     <label for="miaoshu">物品描述 *</label>
-                    <textarea id="miaoshu" rows="6" placeholder="请详细描述物品的新旧程度、使用情况、购买时间等信息..."></textarea>
+                    <textarea id="miaoshu" required maxlength="2000" rows="6" placeholder="请详细描述物品的新旧程度、使用情况、购买时间等信息..."></textarea>
                 </div>
 
 
@@ -127,7 +127,7 @@
     </div>
     <!-- 统一页脚布局结束 -->
      
-    <script src="js/script.js"></script>
+    <script src="js/listings.js"></script>
 
 </body>
 </html>
