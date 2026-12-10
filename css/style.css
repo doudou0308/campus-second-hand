@@ -584,3 +584,7 @@ a:hover {
         margin: 10px 0 0;
     }
 }
+
+.local-card { overflow-wrap: anywhere; margin: 1rem 0; }
+.local-card .anniu { margin: .5rem .6rem 0 0; }
+.local-card p { white-space: pre-wrap; }
