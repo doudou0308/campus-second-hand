@@ -122,7 +122,7 @@
                     rows.unshift({id, active: true, ...fields});
                 }
                 localStorage.setItem(key, JSON.stringify(rows));
-                location.assign("wode.html");
+                location.replace("wode.html");
             } catch { showError(); }
         });
     }
