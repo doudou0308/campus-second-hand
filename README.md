@@ -4,6 +4,12 @@
 
 > 当前项目没有后端和数据库。首页和分类页保留静态示例。发布、编辑和下架使用 localStorage，仅在当前浏览器的同一站点可见；联系表单不会发送数据。
 
+## 近期更新
+
+- “我的发布 → 备份和导入”可下载 JSON，在另一浏览器还原在售和下架记录。导入会跳过已有记录。 [PR #8](https://github.com/doudou0308/campus-second-hand/pull/8)
+- 新增浏览器内发布、编辑和下架。保存后按浏览器后退键会回到打开表单前的页面，减少重复发布。 [PR #5](https://github.com/doudou0308/campus-second-hand/pull/5) · [PR #6](https://github.com/doudou0308/campus-second-hand/pull/6)
+- 浏览器测试采用支持 Node.js 24 的 GitHub Actions 组件。 [PR #7](https://github.com/doudou0308/campus-second-hand/pull/7)
+
 ## 本地预览
 
 克隆或下载仓库后，在项目根目录运行 `python -m http.server 8000`，然后在浏览器打开 `http://localhost:8000/`。请使用同一地址和端口体验跨页保存；直接打开本地文件时，各页面可能无法共享浏览器存储。
