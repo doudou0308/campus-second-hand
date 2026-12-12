@@ -42,6 +42,18 @@
         <p>这里仅显示此浏览器发布的物品。下架后，物品将从首页移除。</p>
         <div id="my-listings" aria-live="polite"></div>
 
+        <details class="listing-backup">
+            <summary>备份和导入</summary>
+            <p id="listing-backup-help">下载 JSON 备份可保留发布和下架记录。导入时只添加此浏览器缺少的记录。</p>
+            <button id="export-listings" type="button" class="anniu cianniu">下载备份</button>
+            <form id="import-listings" aria-describedby="listing-backup-help">
+                <label for="listing-backup-file">选择 JSON 备份</label>
+                <input id="listing-backup-file" type="file" accept=".json,application/json" required>
+                <button type="submit" class="anniu cianniu">导入备份</button>
+            </form>
+            <p id="listing-backup-status" role="status"></p>
+        </details>
+
         <!-- 按钮区域 -->
         <div style="text-align: center; margin: 30px 0 50px;">
             <a href="fabu.html" class="anniu">发布新物品</a>
