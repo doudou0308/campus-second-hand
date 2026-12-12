@@ -54,6 +54,11 @@ const assert = require("node:assert/strict");
     const home = await page.context().newPage();
     await home.goto(base + "/index.html");
     assert.match(await home.locator("#local-listings").textContent(), /¥8\.00/);
+    await page.getByText("备份和导入", {exact:true}).click();
+    const activeDownload = page.waitForEvent("download");
+    await page.getByRole("button", {name:"下载备份"}).click();
+    const activeBackup = fs.readFileSync(await (await activeDownload).path());
+    assert.equal(JSON.parse(activeBackup).listings[0].active, true);
     page.once("dialog", d => d.accept());
     await page.getByRole("button",{name:"下架"}).click();
     await home.waitForSelector("#local-section", {state:"hidden"});
@@ -64,7 +69,51 @@ const assert = require("node:assert/strict");
     await page.waitForSelector("#local-section", {state:"hidden"});
     await home.reload();
     assert.equal(await home.locator("#local-listings article").count(), 0);
+    await page.goto(base + "/wode.html");
+    await page.getByText("备份和导入", {exact:true}).click();
+    const download = page.waitForEvent("download");
+    await page.getByRole("button", {name:"下载备份"}).click();
+    const exported = await download;
+    assert.equal(exported.suggestedFilename(), "campus-listings.json");
+    const inactiveBackup = fs.readFileSync(await exported.path());
+    assert.equal(JSON.parse(inactiveBackup).listings[0].active, false);
+
+    const restoredContext = await browser.newContext();
+    const restored = await restoredContext.newPage();
+    restored.on("pageerror", err => errors.push(err.message));
+    await restored.goto(base + "/wode.html");
+    await restored.getByText("备份和导入", {exact:true}).click();
+    const importBackup = async (buffer, message) => {
+      await restored.getByLabel("选择 JSON 备份").setInputFiles({
+        name:"campus-listings.json", mimeType:"application/json", buffer,
+      });
+      await restored.getByRole("button", {name:"导入备份"}).click();
+      await restored.getByText(message, {exact:true}).waitFor();
+    };
+    await importBackup(inactiveBackup, "导入 1 条，跳过 0 条已有记录。");
+    assert.match(await restored.locator("#my-listings").textContent(), /¥8\.00已下架/);
+    assert.equal(await restored.locator("#my-listings article h3").textContent(), "<b>测试书</b>");
+    assert.equal(await restored.locator("#my-listings h3 b").count(), 0);
+    await importBackup(activeBackup, "导入 0 条，跳过 1 条已有记录。");
+    const otherBackup = JSON.parse(activeBackup);
+    otherBackup.listings[0].id = "b".repeat(32);
+    otherBackup.listings[0].title = "另一件在售物品";
+    const restoredHome = await restoredContext.newPage();
+    await restoredHome.goto(base + "/index.html");
+    await importBackup(Buffer.from(JSON.stringify(otherBackup)), "导入 1 条，跳过 0 条已有记录。");
+    await restoredHome.locator("#local-listings h3").getByText("另一件在售物品", {exact:true}).waitFor();
+    assert.equal(await restoredHome.locator("#local-listings article").count(), 1);
+    assert.match(await restored.locator("#my-listings").textContent(), /已下架/);
+
+    const invalidBackup = JSON.parse(activeBackup);
+    invalidBackup.listings[0].id = "a".repeat(32);
+    invalidBackup.listings.push({...invalidBackup.listings[0], price:-1});
+    await importBackup(Buffer.from(JSON.stringify(invalidBackup)),
+      "无法读取此备份，请选择本平台导出的有效 JSON 文件。");
+    await restored.reload();
+    assert.equal(await restored.locator("#my-listings article").count(), 2);
+    assert.match(await restored.locator("#my-listings").textContent(), /已下架/);
     assert.deepEqual(errors, []);
-    console.log("PASS publish, reload, literal text, back navigation, edit, cross-tab removal and persisted state");
+    console.log("PASS publish, reload, literal text, back navigation, edit, cross-tab removal, persisted state and backup restore");
   } finally { try { if (browser) await browser.close(); } finally { server.close(); } }
 })().catch(e => {console.error(e); process.exitCode=1;});

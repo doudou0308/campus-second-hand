@@ -6,16 +6,35 @@
     const editId = new URLSearchParams(location.search).get("edit");
     const categories = ["教材资料", "电子产品", "生活用品", "运动器材", "其他闲置"];
 
+    function isListing(row) {
+        return row && ["id", "title", "description"].every(field => typeof row[field] === "string") &&
+            categories.includes(row.category) && Number.isFinite(row.price) &&
+            row.price > 0 && typeof row.active === "boolean";
+    }
+
     function load() {
         const raw = localStorage.getItem(key);
         const rows = raw === null ? [] : JSON.parse(raw);
-        if (!Array.isArray(rows) || !rows.every(row => row &&
-            ["id", "title", "description"].every(field => typeof row[field] === "string") &&
-            categories.includes(row.category) && Number.isFinite(row.price) &&
-            row.price > 0 && typeof row.active === "boolean")) {
+        if (!Array.isArray(rows) || !rows.every(isListing)) {
             throw new Error("Invalid listing data");
         }
         return rows;
+    }
+
+    function readBackup(text) {
+        const backup = JSON.parse(text);
+        if (backup?.version !== 1 || !Array.isArray(backup.listings)) {
+            throw new Error("Unsupported backup");
+        }
+        const ids = new Set();
+        return backup.listings.map(row => {
+            if (!isListing(row) || !/^[a-f0-9]{32}$/.test(row.id) || ids.has(row.id)) {
+                throw new Error("Invalid backup listing");
+            }
+            const {id, title, description, category, price, active} = row;
+            ids.add(id);
+            return {id, title, description, category, price, active};
+        });
     }
 
     function element(tag, value, style) {
@@ -126,6 +145,60 @@
             } catch { showError(); }
         });
     }
+    const backupForm = byId("import-listings");
+    if (backupForm) {
+        const status = byId("listing-backup-status");
+        const fileInput = byId("listing-backup-file");
+        const importButton = backupForm.querySelector('button[type="submit"]');
+
+        byId("export-listings").addEventListener("click", () => {
+            try {
+                const json = JSON.stringify({version: 1, listings: load()}, null, 2);
+                const url = URL.createObjectURL(new Blob([json], {type: "application/json"}));
+                const link = document.createElement("a");
+                link.href = url;
+                link.download = "campus-listings.json";
+                link.click();
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+                status.textContent = "已开始下载备份。";
+            } catch {
+                status.textContent = "无法导出本机记录，请检查站点存储设置。";
+            }
+        });
+
+        backupForm.addEventListener("submit", async event => {
+            event.preventDefault();
+            const file = fileInput.files[0];
+            if (!file || importButton.disabled) return;
+            importButton.disabled = true;
+            fileInput.disabled = true;
+            status.textContent = "正在读取备份。";
+            try {
+                let imported;
+                try {
+                    imported = readBackup(await file.text());
+                } catch {
+                    status.textContent = "无法读取此备份，请选择本平台导出的有效 JSON 文件。";
+                    return;
+                }
+                const existing = load();
+                const ids = new Set(existing.map(row => row.id));
+                const additions = imported.filter(row => !ids.has(row.id));
+                if (additions.length > 0) {
+                    localStorage.setItem(key, JSON.stringify([...existing, ...additions]));
+                    render();
+                }
+                status.textContent = `导入 ${additions.length} 条，跳过 ${imported.length - additions.length} 条已有记录。`;
+                backupForm.reset();
+            } catch {
+                status.textContent = "无法保存备份记录，请检查站点存储设置及剩余空间。";
+            } finally {
+                importButton.disabled = false;
+                fileInput.disabled = false;
+            }
+        });
+    }
+
     window.addEventListener("storage", event => {
         if (event.key === key || event.key === null) render();
     });

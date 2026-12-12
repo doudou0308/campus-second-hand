@@ -588,3 +588,14 @@ a:hover {
 .local-card { overflow-wrap: anywhere; margin: 1rem 0; }
 .local-card .anniu { margin: .5rem .6rem 0 0; }
 .local-card p { white-space: pre-wrap; }
+
+.listing-backup { margin: 1rem 0; }
+.listing-backup summary { cursor: pointer; }
+.listing-backup form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+    margin-top: .75rem;
+}
+.listing-backup input { max-width: 100%; }
